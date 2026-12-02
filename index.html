@@ -17,37 +17,52 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background-color: #EAE2DC; color: var(--yazi); overflow-x: hidden; padding-bottom: 30px; }
 
-    /* Üst Bordo Alan & Dönen Fotoğraflar */
+    /* Üst Bordo Alan & Kayan Çoklu Fotoğraf Şeridi */
     header {
       background: linear-gradient(135deg, var(--bordo), var(--bordo-koyu));
       color: var(--krem);
-      padding: 12px 16px 16px;
+      padding: 12px 16px 14px;
       border-bottom-left-radius: 20px;
       border-bottom-right-radius: 20px;
       box-shadow: 0 4px 15px rgba(92, 26, 36, 0.3);
     }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; max-width: 960px; margin: 0 auto 8px; flex-wrap: wrap; gap: 8px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; max-width: 1000px; margin: 0 auto 8px; flex-wrap: wrap; gap: 8px; }
     .top-bar h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.4px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
     .counter-badge { background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; color: #F5E6E8; }
-
-    /* Dönen Fotoğraf Şeridi */
-    .carousel-wrapper {
-      max-width: 960px; margin: 0 auto; position: relative;
-      height: 130px; border-radius: 14px; overflow: hidden;
-      background: rgba(0,0,0,0.25); border: 1.5px solid rgba(197, 155, 95, 0.5);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .carousel-slide { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.6s ease-in-out; }
-    .carousel-placeholder { color: #E8D5D8; font-size: 0.85rem; text-align: center; padding: 10px; }
-    .carousel-controls { position: absolute; bottom: 8px; right: 8px; display: flex; gap: 6px; }
     .mini-btn {
-      background: rgba(62, 15, 22, 0.88); color: white; border: 1px solid var(--altin);
+      background: rgba(62, 15, 22, 0.9); color: white; border: 1px solid var(--altin);
       padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; font-weight: 600;
     }
 
+    /* Sürekli Kayan Film Şeridi */
+    .marquee-wrapper {
+      max-width: 1000px; margin: 0 auto; position: relative;
+      height: 128px; border-radius: 14px; overflow-x: auto; overflow-y: hidden;
+      background: rgba(0,0,0,0.22); border: 1.5px solid rgba(197, 155, 95, 0.5);
+      display: flex; align-items: center; padding: 8px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .marquee-wrapper::-webkit-scrollbar { display: none; }
+    .marquee-track {
+      display: flex; gap: 10px; align-items: center; height: 100%;
+    }
+    .banner-card {
+      position: relative; flex: 0 0 auto; height: 108px; width: 135px;
+      background: white; padding: 4px 4px 12px 4px; border-radius: 8px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+    .banner-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; display: block; }
+    .banner-del {
+      position: absolute; top: -5px; right: -5px; background: var(--bordo); color: white;
+      border: 1.5px solid white; width: 20px; height: 20px; border-radius: 50%;
+      font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .carousel-placeholder { color: #E8D5D8; font-size: 0.85rem; text-align: center; width: 100%; }
+
     /* Defter / Ders Seçici Bar */
     .notebook-selector-bar {
-      max-width: 960px; margin: 10px auto 6px; padding: 8px 12px;
+      max-width: 1000px; margin: 10px auto 6px; padding: 8px 12px;
       background: white; border-radius: 12px; display: flex; justify-content: space-between;
       align-items: center; gap: 8px; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
@@ -58,7 +73,7 @@
 
     /* Notability Araç Çubuğu */
     .toolbar {
-      max-width: 960px; margin: 6px auto 8px; background: white;
+      max-width: 1000px; margin: 6px auto 8px; background: white;
       padding: 8px 12px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
     }
@@ -90,16 +105,24 @@
 
     /* Sayfa Navigasyonu */
     .page-nav {
-      max-width: 960px; margin: 0 auto 6px; display: flex; justify-content: space-between; align-items: center; padding: 0 4px;
+      max-width: 1000px; margin: 0 auto 6px; display: flex; justify-content: space-between; align-items: center; padding: 0 4px;
     }
     .page-nav span { font-weight: 700; color: var(--bordo); font-size: 0.9rem; }
 
-    /* Defter Tuvali */
-    .notebook-container {
-      max-width: 960px; margin: 0 auto; position: relative;
-      height: 78vh; min-height: 580px; background-color: var(--krem);
+    /* Zoom Destekli Dış Çerçeve */
+    .viewport-frame {
+      max-width: 1000px; margin: 0 auto; position: relative;
+      height: 78vh; min-height: 580px; background-color: #D8CFC9;
       border-radius: 16px; box-shadow: 0 6px 24px rgba(44, 26, 29, 0.14);
-      border: 1px solid #DFD2CC; overflow: hidden; touch-action: none;
+      border: 1.5px solid #C9BBB4; overflow: hidden; touch-action: none;
+    }
+
+    /* Yakınlaştırılabilir & Kaydırılabilir İç Defter Sayfası */
+    .notebook-container {
+      width: 100%; height: 100%; position: relative;
+      background-color: var(--krem);
+      transform-origin: 0 0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
     }
     /* Kağıt Desenleri */
     .paper-dotted { background-image: radial-gradient(#C5B5AF 1.2px, transparent 1.2px); background-size: 20px 20px; }
@@ -148,18 +171,18 @@
 <header>
   <div class="top-bar">
     <h1>Bizim Defterimiz & Çalışma Alanı ❤️</h1>
-    <span class="counter-badge" id="counterText">13 Ekim'den beri...</span>
+    <div class="header-actions">
+      <span class="counter-badge" id="counterText">13 Ekim'den beri...</span>
+      <button class="mini-btn" onclick="document.getElementById('bannerUpload').click()">+ Çoklu Foto Ekle</button>
+    </div>
+    <input type="file" id="bannerUpload" accept="image/*" multiple style="display:none;" onchange="uploadBannerPhotos(event)">
   </div>
 
-  <!-- Üstte Dönen Fotoğraf Şeridi -->
-  <div class="carousel-wrapper">
-    <img id="carouselImg" class="carousel-slide" style="display:none;">
-    <div id="carouselEmpty" class="carousel-placeholder">Üst şeritte dönmesi için sağ alttan fotoğraf ekleyin ✨</div>
-    <div class="carousel-controls">
-      <button class="mini-btn" onclick="document.getElementById('bannerUpload').click()">+ Üste Foto Ekle</button>
-      <button class="mini-btn" id="delBannerBtn" style="display:none;" onclick="deleteCurrentBanner()">Sil</button>
+  <!-- Üstte Sürekli Kayan Çoklu Fotoğraf Şeridi -->
+  <div class="marquee-wrapper" id="marqueeWrapper">
+    <div class="marquee-track" id="marqueeTrack">
+      <div class="carousel-placeholder">Sağ üstten "+ Çoklu Foto Ekle" diyerek istediğin kadar fotoğraf ekleyebilirsin ✨</div>
     </div>
-    <input type="file" id="bannerUpload" accept="image/*" style="display:none;" onchange="uploadBannerPhoto(event)">
   </div>
 </header>
 
@@ -171,6 +194,7 @@
     <button class="tool-btn" onclick="createNewNotebook()">+ Yeni Defter / Ders</button>
   </div>
   <div style="display:flex; gap:6px; flex-wrap:wrap;">
+    <button class="tool-btn" onclick="resetZoom()" id="zoomResetBtn">🔍 %100</button>
     <button class="pencil-lock-btn" id="pencilOnlyBtn" onclick="togglePencilOnly()">✒️ Sadece Kalem: Kapalı</button>
     <button class="tool-btn" onclick="cyclePaper()" id="paperNameBtn">📄 Noktalı Kağıt</button>
     <button class="tool-btn" onclick="clearCurrentPage()">🗑️ Temizle</button>
@@ -179,7 +203,6 @@
 
 <!-- Notability Araç Çubuğu -->
 <div class="toolbar">
-  <!-- Araçlar -->
   <div class="tool-group">
     <button class="tool-btn active" id="btnPen" onclick="setTool('pen')">✒️ Tükenmez</button>
     <button class="tool-btn" id="btnHigh" onclick="setTool('highlighter')">🖍️ Fosforlu</button>
@@ -195,12 +218,12 @@
     <div class="size-btn" onclick="setSize(3.6, this)" title="1.0mm Kalın"><span style="width:10px;height:10px;background:#333;border-radius:50%;"></span></div>
   </div>
 
-  <!-- Zengin Renk Paleti -->
+  <!-- Renk Paleti -->
   <div class="tool-group">
-    <div class="color-dot active" style="background:#1A237E;" onclick="setColor('#1A237E', this)" title="Klasik Tükenmez Lacivert"></div>
+    <div class="color-dot active" style="background:#1A237E;" onclick="setColor('#1A237E', this)" title="Tükenmez Lacivert"></div>
     <div class="color-dot" style="background:#18181B;" onclick="setColor('#18181B', this)" title="Tükenmez Siyah"></div>
     <div class="color-dot" style="background:#5C1A24;" onclick="setColor('#5C1A24', this)" title="Bordo"></div>
-    <div class="color-dot" style="background:#1D4ED8;" onclick="setColor('#1D4ED8', this)" title="Canlı Mavi"></div>
+    <div class="color-dot" style="background:#1D4ED8;" onclick="setColor('#1D4ED8', this)" title="Mavi"></div>
     <div class="color-dot" style="background:#15803D;" onclick="setColor('#15803D', this)" title="Yeşil"></div>
     <div class="color-dot" style="background:#D97706;" onclick="setColor('#D97706', this)" title="Turuncu / Altın"></div>
     <div class="color-dot" style="background:#DB2777;" onclick="setColor('#DB2777', this)" title="Pembe"></div>
@@ -224,14 +247,16 @@
   <button class="tool-btn" onclick="changePage(1)">Sonraki Sayfa ▶️</button>
 </div>
 
-<!-- Serbest Çizim ve Sürükle-Bırak Defter Alanı -->
-<div class="notebook-container paper-dotted" id="notebook">
-  <canvas id="drawCanvas"></canvas>
+<!-- İki Parmakla Büyütülüp Küçültülebilen (Pinch-to-Zoom) Defter Alanı -->
+<div class="viewport-frame" id="viewportFrame">
+  <div class="notebook-container paper-dotted" id="notebook">
+    <canvas id="drawCanvas"></canvas>
+  </div>
 </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAIvesP67u_a88MxXkjdhAxgcsEqEN65qw",
@@ -251,54 +276,144 @@
   const diffDays = Math.floor((new Date() - startDate) / (1000 * 60 * 60 * 24));
   document.getElementById("counterText").innerText = `${diffDays}. Günümüz ❤️`;
 
-  // --- ÜSTTE DÖNEN FOTOĞRAFLAR ---
+  // --- ÜSTTE SÜREKLİ KAYAN ÇOKLU FOTOĞRAF ŞERİDİ ---
   let bannerPhotos = [];
-  let bannerIndex = 0;
+  let isMarqueePaused = false;
+  const marqueeWrapper = document.getElementById("marqueeWrapper");
+  const marqueeTrack = document.getElementById("marqueeTrack");
   const bannerRef = collection(db, "ust_galeri");
 
-  onSnapshot(bannerRef, (snap) => {
+  marqueeWrapper.addEventListener("touchstart", () => { isMarqueePaused = true; });
+  marqueeWrapper.addEventListener("touchend", () => { setTimeout(() => isMarqueePaused = false, 1500); });
+  marqueeWrapper.addEventListener("mouseenter", () => { isMarqueePaused = true; });
+  marqueeWrapper.addEventListener("mouseleave", () => { isMarqueePaused = false; });
+
+  onSnapshot(query(bannerRef, orderBy("createdAt", "asc")), (snap) => {
     bannerPhotos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    updateCarousel();
+    renderMarquee();
   });
 
-  function updateCarousel() {
-    const img = document.getElementById("carouselImg");
-    const empty = document.getElementById("carouselEmpty");
-    const delBtn = document.getElementById("delBannerBtn");
+  function renderMarquee() {
     if (bannerPhotos.length === 0) {
-      img.style.display = "none";
-      empty.style.display = "block";
-      delBtn.style.display = "none";
+      marqueeTrack.innerHTML = `<div class="carousel-placeholder">Sağ üstten "+ Çoklu Foto Ekle" diyerek istediğin kadar fotoğraf ekleyebilirsin ✨</div>`;
       return;
     }
-    if (bannerIndex >= bannerPhotos.length) bannerIndex = 0;
-    img.src = bannerPhotos[bannerIndex].src;
-    img.style.display = "block";
-    empty.style.display = "none";
-    delBtn.style.display = "inline-block";
+    // Kesintisiz akış için fotoğrafları iki kez yan yana diziyoruz (fotoğraf sayısı >= 3 ise)
+    const list = bannerPhotos.length >= 3 ? [...bannerPhotos, ...bannerPhotos] : bannerPhotos;
+    marqueeTrack.innerHTML = list.map(p => `
+      <div class="banner-card">
+        <img src="${p.src}">
+        <button class="banner-del" onclick="deleteBannerPhoto('${p.id}')">×</button>
+      </div>
+    `).join("");
   }
 
-  setInterval(() => {
-    if (bannerPhotos.length > 1) {
-      bannerIndex = (bannerIndex + 1) % bannerPhotos.length;
-      updateCarousel();
+  // Yumuşak Otomatik Kayma Döngüsü
+  function autoScrollMarquee() {
+    if (!isMarqueePaused && bannerPhotos.length >= 2) {
+      marqueeWrapper.scrollLeft += 0.7;
+      if (bannerPhotos.length >= 3 && marqueeWrapper.scrollLeft >= marqueeTrack.scrollWidth / 2) {
+        marqueeWrapper.scrollLeft = 0;
+      }
     }
-  }, 3500);
+    requestAnimationFrame(autoScrollMarquee);
+  }
+  requestAnimationFrame(autoScrollMarquee);
 
-  window.uploadBannerPhoto = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const base64 = await compressImage(file, 700);
-    await addDoc(bannerRef, { src: base64, createdAt: Date.now() });
+  window.uploadBannerPhotos = async (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+    for (const file of files) {
+      const base64 = await compressImage(file, 420);
+      await addDoc(bannerRef, { src: base64, createdAt: Date.now() });
+    }
     e.target.value = "";
   };
 
-  window.deleteCurrentBanner = async () => {
-    if (!bannerPhotos.length) return;
-    if (confirm("Üstteki bu fotoğrafı silmek istiyor musun?")) {
-      await deleteDoc(doc(db, "ust_galeri", bannerPhotos[bannerIndex].id));
+  window.deleteBannerPhoto = async (id) => {
+    if (confirm("Bu fotoğrafı üst şeritten silmek istiyor musun?")) {
+      await deleteDoc(doc(db, "ust_galeri", id));
     }
   };
+
+  // --- İKİ PARMAKLA BÜYÜTME / KÜÇÜLTME (PINCH-TO-ZOOM & PAN) ---
+  const viewportFrame = document.getElementById("viewportFrame");
+  const notebook = document.getElementById("notebook");
+
+  let scale = 1;
+  let panX = 0;
+  let panY = 0;
+  let isPinching = false;
+  let initialPinchDist = 0;
+  let initialScale = 1;
+  let initialMid = { x: 0, y: 0 };
+  let initialPan = { x: 0, y: 0 };
+
+  function updateTransform() {
+    scale = Math.min(Math.max(1, scale), 3.5);
+    const maxPanX = 0;
+    const minPanX = viewportFrame.clientWidth * (1 - scale);
+    const maxPanY = 0;
+    const minPanY = viewportFrame.clientHeight * (1 - scale);
+
+    panX = Math.min(maxPanX, Math.max(minPanX, panX));
+    panY = Math.min(maxPanY, Math.max(minPanY, panY));
+
+    notebook.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    document.getElementById("zoomResetBtn").innerText = `🔍 %${Math.round(scale * 100)}`;
+  }
+
+  window.resetZoom = () => {
+    scale = 1;
+    panX = 0;
+    panY = 0;
+    updateTransform();
+  };
+
+  viewportFrame.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2) {
+      isPinching = true;
+      drawing = false; // Çizimi durdur, zoom başlat
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      initialPinchDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      initialScale = scale;
+      const rect = viewportFrame.getBoundingClientRect();
+      initialMid = {
+        x: ((t1.clientX + t2.clientX) / 2) - rect.left,
+        y: ((t1.clientY + t2.clientY) / 2) - rect.top
+      };
+      initialPan = { x: panX, y: panY };
+    }
+  }, { passive: false });
+
+  viewportFrame.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && isPinching) {
+      e.preventDefault();
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const newScale = Math.min(Math.max(1, initialScale * (dist / initialPinchDist)), 3.5);
+
+      const rect = viewportFrame.getBoundingClientRect();
+      const currentMid = {
+        x: ((t1.clientX + t2.clientX) / 2) - rect.left,
+        y: ((t1.clientY + t2.clientY) / 2) - rect.top
+      };
+
+      const ratio = newScale / initialScale;
+      panX = currentMid.x - (initialMid.x - initialPan.x) * ratio;
+      panY = currentMid.y - (initialMid.y - initialPan.y) * ratio;
+      scale = newScale;
+      updateTransform();
+    }
+  }, { passive: false });
+
+  viewportFrame.addEventListener("touchend", (e) => {
+    if (e.touches.length < 2) {
+      setTimeout(() => { isPinching = false; }, 100);
+    }
+  });
 
   // --- DEFTER / DERS YÖNETİMİ ---
   let notebooks = JSON.parse(localStorage.getItem("ceylin_notebooks")) || [
@@ -318,6 +433,7 @@
     const val = document.getElementById("notebookSelect").value;
     currentNotebook = notebooks.find(n => n.id === val) || notebooks[0];
     currentPage = 1;
+    resetZoom();
     loadPage(1);
   };
 
@@ -331,11 +447,11 @@
     currentNotebook = newNb;
     currentPage = 1;
     renderNotebookSelect();
+    resetZoom();
     loadPage(1);
   };
 
   // --- TÜKENMEZ KALEM & TUVAL ALANI ---
-  const notebook = document.getElementById("notebook");
   const canvas = document.getElementById("drawCanvas");
   const ctx = canvas.getContext("2d");
 
@@ -366,8 +482,8 @@
 
   function resizeCanvas() {
     const temp = canvas.toDataURL();
-    canvas.width = notebook.clientWidth;
-    canvas.height = notebook.clientHeight;
+    canvas.width = notebook.offsetWidth;
+    canvas.height = notebook.offsetHeight;
     const img = new Image();
     img.onload = () => ctx.drawImage(img, 0, 0);
     img.src = temp;
@@ -405,25 +521,26 @@
     document.getElementById("paperNameBtn").innerText = papers[paperIdx].label;
   };
 
+  // Zoom oranına göre doğru kalem koordinatı hesaplama
   function getPos(e) {
     const rect = canvas.getBoundingClientRect();
     return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
+      x: (e.clientX - rect.left) / scale,
+      y: (e.clientY - rect.top) / scale,
       pressure: e.pressure && e.pressure > 0 ? e.pressure : 0.5
     };
   }
 
   function startDraw(e) {
-    if (tool === "move") return;
-    if (pencilOnly && e.pointerType !== "pen") return; // Avuç içi reddi
+    if (tool === "move" || isPinching) return;
+    if (pencilOnly && e.pointerType !== "pen") return;
     drawing = true;
     lastPt = getPos(e);
     canvas.setPointerCapture(e.pointerId);
   }
 
   function draw(e) {
-    if (!drawing || tool === "move" || !lastPt) return;
+    if (!drawing || tool === "move" || !lastPt || isPinching) return;
     if (pencilOnly && e.pointerType !== "pen") return;
     e.preventDefault();
 
@@ -439,7 +556,7 @@
 
     if (tool === "eraser") {
       ctx.globalCompositeOperation = "destination-out";
-      ctx.lineWidth = penSize * 12;
+      ctx.lineWidth = (penSize * 12) / scale;
       ctx.stroke();
     } else if (tool === "highlighter") {
       ctx.globalCompositeOperation = "source-over";
@@ -447,7 +564,6 @@
       ctx.lineWidth = penSize * 10;
       ctx.stroke();
     } else {
-      // Gerçekçi Tükenmez Kalem Mürekkep Akışı & Basınç Hassasiyeti
       ctx.globalCompositeOperation = "source-over";
       const dynamicWidth = penSize * (0.75 + pt.pressure * 0.55);
       ctx.strokeStyle = penColor;
@@ -507,19 +623,18 @@
         }
       }
 
-      // Sürükleme mantığı
       let offsetX, offsetY, isDragging = false;
       div.addEventListener("pointerdown", (e) => {
-        if (e.target.tagName === "BUTTON") return;
+        if (e.target.tagName === "BUTTON" || isPinching) return;
         isDragging = true;
-        offsetX = e.clientX - div.offsetLeft;
-        offsetY = e.clientY - div.offsetTop;
+        offsetX = (e.clientX / scale) - div.offsetLeft;
+        offsetY = (e.clientY / scale) - div.offsetTop;
         div.setPointerCapture(e.pointerId);
       });
       div.addEventListener("pointermove", (e) => {
-        if (!isDragging) return;
-        const nx = e.clientX - offsetX;
-        const ny = e.clientY - offsetY;
+        if (!isDragging || isPinching) return;
+        const nx = (e.clientX / scale) - offsetX;
+        const ny = (e.clientY / scale) - offsetY;
         div.style.left = nx + "px";
         div.style.top = ny + "px";
         pageItems[idx].x = nx;
@@ -627,6 +742,7 @@
   window.changePage = (step) => {
     if (currentPage + step < 1) return;
     currentPage += step;
+    resetZoom();
     loadPage(currentPage);
   };
 

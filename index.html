@@ -133,4 +133,464 @@
     }
     .text-box:focus { outline: 1.5px solid var(--bordo); background: rgba(255,255,255,0.9); }
     .item-del {
-      position: absolute; top: -9px; right: -9px;
+      position: absolute; top: -9px; right: -9px; background: var(--bordo); color: white;
+      border: none; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <h1>Bizim Defterimiz & Çalışma Alanı ❤️</h1>
+    <span class="counter-badge" id="counterText">13 Ekim'den beri...</span>
+  </div>
+
+  <!-- Üstte Dönen Fotoğraf Şeridi -->
+  <div class="carousel-wrapper">
+    <img id="carouselImg" class="carousel-slide" style="display:none;">
+    <div id="carouselEmpty" class="carousel-placeholder">Üst şeritte dönmesi için sağ alttan fotoğraf ekleyin ✨</div>
+    <div class="carousel-controls">
+      <button class="mini-btn" onclick="document.getElementById('bannerUpload').click()">+ Üste Foto Ekle</button>
+      <button class="mini-btn" id="delBannerBtn" style="display:none;" onclick="deleteCurrentBanner()">Sil</button>
+    </div>
+    <input type="file" id="bannerUpload" accept="image/*" style="display:none;" onchange="uploadBannerPhoto(event)">
+  </div>
+</header>
+
+<!-- Defter / Ders Klasörü Seçimi -->
+<div class="notebook-selector-bar">
+  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+    <strong style="font-size:0.85rem; color:var(--bordo);">📚 Defter:</strong>
+    <select id="notebookSelect" class="nb-select" onchange="switchNotebook()"></select>
+    <button class="tool-btn" onclick="createNewNotebook()">+ Yeni Defter / Ders</button>
+  </div>
+  <div style="display:flex; gap:6px;">
+    <button class="tool-btn" onclick="cyclePaper()" id="paperNameBtn">📄 Noktalı Kağıt</button>
+    <button class="tool-btn" onclick="clearCurrentPage()">🗑️ Sayfayı Temizle</button>
+  </div>
+</div>
+
+<!-- Notability Araç Çubuğu -->
+<div class="toolbar">
+  <!-- Araçlar -->
+  <div class="tool-group">
+    <button class="tool-btn active" id="btnPen" onclick="setTool('pen')">✏️ Kalem</button>
+    <button class="tool-btn" id="btnHigh" onclick="setTool('highlighter')">🖍️ Fosforlu</button>
+    <button class="tool-btn" id="btnText" onclick="addTextBox()">⌨️ Yazı Yaz</button>
+    <button class="tool-btn" id="btnEraser" onclick="setTool('eraser')">🧽 Silgi</button>
+    <button class="tool-btn" id="btnMove" onclick="setTool('move')">✋ Taşı</button>
+  </div>
+
+  <!-- Kalem Kalınlığı -->
+  <div class="tool-group">
+    <div class="size-btn active" onclick="setSize(2, this)" title="İnce"><span style="width:4px;height:4px;background:#333;border-radius:50%;"></span></div>
+    <div class="size-btn" onclick="setSize(4.5, this)" title="Orta"><span style="width:8px;height:8px;background:#333;border-radius:50%;"></span></div>
+    <div class="size-btn" onclick="setSize(9, this)" title="Kalın"><span style="width:13px;height:13px;background:#333;border-radius:50%;"></span></div>
+  </div>
+
+  <!-- Zengin Renk Paleti -->
+  <div class="tool-group">
+    <div class="color-dot active" style="background:#5C1A24;" onclick="setColor('#5C1A24', this)" title="Bordo"></div>
+    <div class="color-dot" style="background:#1C1C1E;" onclick="setColor('#1C1C1E', this)" title="Siyah"></div>
+    <div class="color-dot" style="background:#1D4ED8;" onclick="setColor('#1D4ED8', this)" title="Mavi"></div>
+    <div class="color-dot" style="background:#15803D;" onclick="setColor('#15803D', this)" title="Yeşil"></div>
+    <div class="color-dot" style="background:#D97706;" onclick="setColor('#D97706', this)" title="Turuncu / Altın"></div>
+    <div class="color-dot" style="background:#DB2777;" onclick="setColor('#DB2777', this)" title="Pembe"></div>
+    <div class="color-dot" style="background:#7C3AED;" onclick="setColor('#7C3AED', this)" title="Mor"></div>
+    <div class="color-dot" style="background:#DC2626;" onclick="setColor('#DC2626', this)" title="Kırmızı"></div>
+  </div>
+
+  <!-- Ekleme & Kaydetme -->
+  <div class="tool-group">
+    <button class="tool-btn" onclick="document.getElementById('pagePhotoUpload').click()">🖼️ Foto</button>
+    <button class="tool-btn" onclick="addStickyNote()">📝 Not</button>
+    <button class="save-btn" onclick="savePage()">💾 Kaydet</button>
+  </div>
+  <input type="file" id="pagePhotoUpload" accept="image/*" style="display:none;" onchange="addPhotoToPage(event)">
+</div>
+
+<!-- Sayfa Geçişi -->
+<div class="page-nav">
+  <button class="tool-btn" onclick="changePage(-1)">◀️ Önceki Sayfa</button>
+  <span id="pageLabel">Bizim Ajandamız — Sayfa 1</span>
+  <button class="tool-btn" onclick="changePage(1)">Sonraki Sayfa ▶️</button>
+</div>
+
+<!-- Serbest Çizim ve Sürükle-Bırak Defter Alanı -->
+<div class="notebook-container paper-dotted" id="notebook">
+  <canvas id="drawCanvas"></canvas>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAIvesP67u_a88MxXkjdhAxgcsEqEN65qw",
+    authDomain: "ajandam-d8a2c.firebaseapp.com",
+    projectId: "ajandam-d8a2c",
+    storageBucket: "ajandam-d8a2c.firebasestorage.app",
+    messagingSenderId: "566756553997",
+    appId: "1:566756553997:web:a1d40f1144cf465b23ec44",
+    measurementId: "G-2XDHHRP022"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Gün Sayacı
+  const startDate = new Date("2023-10-13");
+  const diffDays = Math.floor((new Date() - startDate) / (1000 * 60 * 60 * 24));
+  document.getElementById("counterText").innerText = `${diffDays}. Günümüz ❤️`;
+
+  // --- ÜSTTE DÖNEN FOTOĞRAFLAR ---
+  let bannerPhotos = [];
+  let bannerIndex = 0;
+  const bannerRef = collection(db, "ust_galeri");
+
+  onSnapshot(bannerRef, (snap) => {
+    bannerPhotos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    updateCarousel();
+  });
+
+  function updateCarousel() {
+    const img = document.getElementById("carouselImg");
+    const empty = document.getElementById("carouselEmpty");
+    const delBtn = document.getElementById("delBannerBtn");
+    if (bannerPhotos.length === 0) {
+      img.style.display = "none";
+      empty.style.display = "block";
+      delBtn.style.display = "none";
+      return;
+    }
+    if (bannerIndex >= bannerPhotos.length) bannerIndex = 0;
+    img.src = bannerPhotos[bannerIndex].src;
+    img.style.display = "block";
+    empty.style.display = "none";
+    delBtn.style.display = "inline-block";
+  }
+
+  setInterval(() => {
+    if (bannerPhotos.length > 1) {
+      bannerIndex = (bannerIndex + 1) % bannerPhotos.length;
+      updateCarousel();
+    }
+  }, 3500);
+
+  window.uploadBannerPhoto = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const base64 = await compressImage(file, 700);
+    await addDoc(bannerRef, { src: base64, createdAt: Date.now() });
+    e.target.value = "";
+  };
+
+  window.deleteCurrentBanner = async () => {
+    if (!bannerPhotos.length) return;
+    if (confirm("Üstteki bu fotoğrafı silmek istiyor musun?")) {
+      await deleteDoc(doc(db, "ust_galeri", bannerPhotos[bannerIndex].id));
+    }
+  };
+
+  // --- DEFTER / DERS YÖNETİMİ ---
+  let notebooks = JSON.parse(localStorage.getItem("ceylin_notebooks")) || [
+    { id: "bizim_ajanda", name: "❤️ Bizim Ajandamız" },
+    { id: "ders_notlari", name: "📖 Ders Notlarım" },
+    { id: "genel_defter", name: "✨ Serbest Defter" }
+  ];
+  let currentNotebook = notebooks[0];
+  let currentPage = 1;
+
+  function renderNotebookSelect() {
+    const sel = document.getElementById("notebookSelect");
+    sel.innerHTML = notebooks.map(n => `<option value="${n.id}" ${n.id === currentNotebook.id ? 'selected' : ''}>${n.name}</option>`).join("");
+  }
+
+  window.switchNotebook = () => {
+    const val = document.getElementById("notebookSelect").value;
+    currentNotebook = notebooks.find(n => n.id === val) || notebooks[0];
+    currentPage = 1;
+    loadPage(1);
+  };
+
+  window.createNewNotebook = () => {
+    const name = prompt("Yeni defter veya ders adı (Örn: Tarih, Anatomi, Anılarımız):");
+    if (!name || !name.trim()) return;
+    const id = "nb_" + Date.now();
+    const newNb = { id, name: "📘 " + name.trim() };
+    notebooks.push(newNb);
+    localStorage.setItem("ceylin_notebooks", JSON.stringify(notebooks));
+    currentNotebook = newNb;
+    currentPage = 1;
+    renderNotebookSelect();
+    loadPage(1);
+  };
+
+  // --- NOTABILITY ÇİZİM & TUVAL ALANI ---
+  const notebook = document.getElementById("notebook");
+  const canvas = document.getElementById("drawCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let tool = "pen";
+  let penColor = "#5C1A24";
+  let penSize = 2;
+  let drawing = false;
+  let pageItems = [];
+
+  const papers = [
+    { cls: "paper-dotted", label: "📄 Noktalı Kağıt" },
+    { cls: "paper-lined", label: "📄 Çizgili Kağıt" },
+    { cls: "paper-wide", label: "📄 Geniş Çizgili" },
+    { cls: "paper-grid", label: "📄 Kareli Kağıt" },
+    { cls: "paper-cornell", label: "📄 Cornell Ders" },
+    { cls: "paper-white", label: "📄 Düz Beyaz" }
+  ];
+  let paperIdx = 0;
+
+  function resizeCanvas() {
+    const temp = canvas.toDataURL();
+    canvas.width = notebook.clientWidth;
+    canvas.height = notebook.clientHeight;
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0);
+    img.src = temp;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  window.setTool = (t) => {
+    tool = t;
+    document.querySelectorAll(".toolbar .tool-btn").forEach(b => b.classList.remove("active"));
+    if (t === "pen") document.getElementById("btnPen").classList.add("active");
+    if (t === "highlighter") document.getElementById("btnHigh").classList.add("active");
+    if (t === "eraser") document.getElementById("btnEraser").classList.add("active");
+    if (t === "move") document.getElementById("btnMove").classList.add("active");
+    canvas.style.pointerEvents = (t === "move") ? "none" : "auto";
+  };
+
+  window.setSize = (s, el) => {
+    penSize = s;
+    document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
+    el.classList.add("active");
+  };
+
+  window.setColor = (c, el) => {
+    penColor = c;
+    document.querySelectorAll(".color-dot").forEach(d => d.classList.remove("active"));
+    el.classList.add("active");
+    if (tool === "eraser" || tool === "move") setTool("pen");
+  };
+
+  window.cyclePaper = () => {
+    papers.forEach(p => notebook.classList.remove(p.cls));
+    paperIdx = (paperIdx + 1) % papers.length;
+    notebook.classList.add(papers[paperIdx].cls);
+    document.getElementById("paperNameBtn").innerText = papers[paperIdx].label;
+  };
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  function startDraw(e) {
+    if (tool === "move") return;
+    drawing = true;
+    const pos = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+  }
+
+  function draw(e) {
+    if (!drawing || tool === "move") return;
+    e.preventDefault();
+    const pos = getPos(e);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (tool === "eraser") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = penSize * 7;
+    } else if (tool === "highlighter") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = penColor + "40";
+      ctx.lineWidth = penSize * 6;
+    } else {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = penColor;
+      ctx.lineWidth = penSize;
+    }
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+  }
+
+  function endDraw() { drawing = false; }
+
+  canvas.addEventListener("pointerdown", startDraw);
+  canvas.addEventListener("pointermove", draw);
+  canvas.addEventListener("pointerup", endDraw);
+  canvas.addEventListener("pointercancel", endDraw);
+
+  // --- KLAVYE İLE METİN YAZMA, FOTOĞRAF VE YAPIŞKAN NOT ---
+  function renderItems() {
+    document.querySelectorAll(".draggable-item").forEach(el => el.remove());
+    pageItems.forEach((item, idx) => {
+      const div = document.createElement("div");
+      let cls = "sticky-note";
+      if (item.type === "photo") cls = "polaroid";
+      if (item.type === "text") cls = "text-box";
+
+      div.className = `draggable-item ${cls}`;
+      div.style.left = item.x + "px";
+      div.style.top = item.y + "px";
+      if (item.color && item.type === "text") div.style.color = item.color;
+
+      if (item.type === "photo") {
+        div.innerHTML = `<img src="${item.content}"><button class="item-del" onclick="removeItem(${idx})">×</button>`;
+      } else {
+        const editable = document.createElement("div");
+        editable.contentEditable = true;
+        editable.innerText = item.content;
+        editable.style.outline = "none";
+        editable.oninput = () => { pageItems[idx].content = editable.innerText; };
+        div.appendChild(editable);
+
+        const del = document.createElement("button");
+        del.className = "item-del";
+        del.innerText = "×";
+        del.onclick = () => removeItem(idx);
+        div.appendChild(del);
+      }
+
+      // Sürükleme mantığı
+      let offsetX, offsetY, isDragging = false;
+      div.addEventListener("pointerdown", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        isDragging = true;
+        offsetX = e.clientX - div.offsetLeft;
+        offsetY = e.clientY - div.offsetTop;
+        div.setPointerCapture(e.pointerId);
+      });
+      div.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const nx = e.clientX - offsetX;
+        const ny = e.clientY - offsetY;
+        div.style.left = nx + "px";
+        div.style.top = ny + "px";
+        pageItems[idx].x = nx;
+        pageItems[idx].y = ny;
+      });
+      div.addEventListener("pointerup", () => { isDragging = false; });
+
+      notebook.appendChild(div);
+    });
+  }
+
+  window.removeItem = (idx) => {
+    pageItems.splice(idx, 1);
+    renderItems();
+  };
+
+  window.addTextBox = () => {
+    pageItems.push({ type: "text", content: "Buraya klavyeyle yaz...", color: penColor, x: 40, y: 40 });
+    renderItems();
+    setTool("move");
+  };
+
+  window.addStickyNote = () => {
+    pageItems.push({ type: "note", content: "Not...", x: 60, y: 60 });
+    renderItems();
+    setTool("move");
+  };
+
+  window.addPhotoToPage = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const base64 = await compressImage(file, 450);
+    pageItems.push({ type: "photo", content: base64, x: 50, y: 50 });
+    renderItems();
+    setTool("move");
+    e.target.value = "";
+  };
+
+  window.clearCurrentPage = () => {
+    if (confirm("Bu sayfadaki tüm çizimleri ve yazıları temizlemek istiyor musun?")) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pageItems = [];
+      renderItems();
+    }
+  };
+
+  function compressImage(file, maxW) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const scale = maxW / img.width;
+          c.width = maxW;
+          c.height = img.height * scale;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // --- SAYFA KAYDETME VE YÜKLEME ---
+  let unsubscribePage = null;
+
+  function loadPage(pageNum) {
+    document.getElementById("pageLabel").innerText = `${currentNotebook.name} — Sayfa ${pageNum}`;
+    if (unsubscribePage) unsubscribePage();
+
+    const docId = `${currentNotebook.id}_sayfa_${pageNum}`;
+    unsubscribePage = onSnapshot(doc(db, "defter_sayfalari", docId), (snap) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (snap.exists()) {
+        const data = snap.data();
+        pageItems = data.items || [];
+        renderItems();
+        if (data.drawing) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0);
+          img.src = data.drawing;
+        }
+      } else {
+        pageItems = [];
+        renderItems();
+      }
+    });
+  }
+
+  window.savePage = async () => {
+    const btn = document.querySelector(".save-btn");
+    btn.innerText = "Kaydediliyor...";
+    const docId = `${currentNotebook.id}_sayfa_${currentPage}`;
+    await setDoc(doc(db, "defter_sayfalari", docId), {
+      drawing: canvas.toDataURL("image/png"),
+      items: pageItems,
+      updatedAt: Date.now()
+    });
+    btn.innerText = "✓ Kaydedildi";
+    setTimeout(() => { btn.innerText = "💾 Kaydet"; }, 1500);
+  };
+
+  window.changePage = (step) => {
+    if (currentPage + step < 1) return;
+    currentPage += step;
+    loadPage(currentPage);
+  };
+
+  renderNotebookSelect();
+  loadPage(1);
+</script>
+
+</body>
+</html>

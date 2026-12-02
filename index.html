@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Bizim Defterimiz</title>
+  <title>Bizim Defterimiz & Çalışma Alanı</title>
   <style>
     :root {
       --bordo: #5C1A24;
@@ -14,165 +14,123 @@
       --altin: #C59B5F;
       --yazi: #2C1A1D;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
-    body { margin: 0; background-color: #EFE8E2; color: var(--yazi); overflow-x: hidden; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background-color: #EAE2DC; color: var(--yazi); overflow-x: hidden; padding-bottom: 30px; }
 
     /* Üst Bordo Alan & Dönen Fotoğraflar */
     header {
       background: linear-gradient(135deg, var(--bordo), var(--bordo-koyu));
       color: var(--krem);
-      padding: 14px 16px 18px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
+      padding: 12px 16px 16px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
       box-shadow: 0 4px 15px rgba(92, 26, 36, 0.3);
     }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; max-width: 820px; margin: 0 auto 10px; }
-    .top-bar h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.5px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; max-width: 960px; margin: 0 auto 8px; flex-wrap: wrap; gap: 8px; }
+    .top-bar h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.4px; }
     .counter-badge { background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; color: #F5E6E8; }
 
     /* Dönen Fotoğraf Şeridi */
     .carousel-wrapper {
-      max-width: 820px; margin: 0 auto; position: relative;
-      height: 150px; border-radius: 14px; overflow: hidden;
+      max-width: 960px; margin: 0 auto; position: relative;
+      height: 130px; border-radius: 14px; overflow: hidden;
       background: rgba(0,0,0,0.25); border: 1.5px solid rgba(197, 155, 95, 0.5);
       display: flex; align-items: center; justify-content: center;
     }
-    .carousel-slide {
-      width: 100%; height: 100%; object-fit: cover;
-      transition: opacity 0.6s ease-in-out;
-    }
+    .carousel-slide { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.6s ease-in-out; }
     .carousel-placeholder { color: #E8D5D8; font-size: 0.85rem; text-align: center; padding: 10px; }
-    .carousel-controls {
-      position: absolute; bottom: 8px; right: 8px; display: flex; gap: 6px;
-    }
+    .carousel-controls { position: absolute; bottom: 8px; right: 8px; display: flex; gap: 6px; }
     .mini-btn {
-      background: rgba(62, 15, 22, 0.85); color: white; border: 1px solid var(--altin);
+      background: rgba(62, 15, 22, 0.88); color: white; border: 1px solid var(--altin);
       padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; font-weight: 600;
+    }
+
+    /* Defter / Ders Seçici Bar */
+    .notebook-selector-bar {
+      max-width: 960px; margin: 10px auto 6px; padding: 8px 12px;
+      background: white; border-radius: 12px; display: flex; justify-content: space-between;
+      align-items: center; gap: 8px; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .nb-select {
+      padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--bordo);
+      font-weight: 700; color: var(--bordo); background: #FAF5F0; font-size: 0.88rem;
     }
 
     /* Notability Araç Çubuğu */
     .toolbar {
-      max-width: 820px; margin: 12px auto 8px; background: white;
+      max-width: 960px; margin: 6px auto 8px; background: white;
       padding: 8px 12px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
       display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
     }
-    .tool-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .tool-group { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     .tool-btn {
       background: #FAF5F0; border: 1.5px solid #E5D7D2; color: var(--yazi);
-      padding: 6px 10px; border-radius: 9px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
     .tool-btn.active { background: var(--bordo); color: white; border-color: var(--bordo); }
-    .color-dot {
-      width: 22px; height: 22px; border-radius: 50%; border: 2px solid white;
-      box-shadow: 0 0 0 1.5px #CCC; cursor: pointer;
+    .size-btn {
+      width: 26px; height: 26px; border-radius: 7px; border: 1px solid #DFD0CC;
+      background: #FAF5F0; display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .color-dot.active { box-shadow: 0 0 0 2.5px var(--bordo); transform: scale(1.1); }
+    .size-btn.active { border: 2px solid var(--bordo); background: #F2E4E6; }
+    .color-dot {
+      width: 21px; height: 21px; border-radius: 50%; border: 2px solid white;
+      box-shadow: 0 0 0 1px #BBB; cursor: pointer;
+    }
+    .color-dot.active { box-shadow: 0 0 0 2.5px var(--bordo); transform: scale(1.15); }
     .save-btn {
       background: var(--bordo); color: white; border: none; padding: 7px 14px;
-      border-radius: 9px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+      border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
     }
 
     /* Sayfa Navigasyonu */
     .page-nav {
-      max-width: 820px; margin: 0 auto 8px; display: flex; justify-content: space-between; align-items: center; padding: 0 4px;
+      max-width: 960px; margin: 0 auto 6px; display: flex; justify-content: space-between; align-items: center; padding: 0 4px;
     }
     .page-nav span { font-weight: 700; color: var(--bordo); font-size: 0.9rem; }
 
     /* Defter Tuvali (Notability Alanı) */
     .notebook-container {
-      max-width: 820px; margin: 0 auto 30px; position: relative;
-      height: 68vh; min-height: 480px; background-color: var(--krem);
-      border-radius: 16px; box-shadow: 0 6px 24px rgba(44, 26, 29, 0.12);
+      max-width: 960px; margin: 0 auto; position: relative;
+      height: 78vh; min-height: 580px; background-color: var(--krem);
+      border-radius: 16px; box-shadow: 0 6px 24px rgba(44, 26, 29, 0.14);
       border: 1px solid #DFD2CC; overflow: hidden; touch-action: none;
     }
     /* Kağıt Desenleri */
-    .paper-dotted { background-image: radial-gradient(#C8B8B2 1.2px, transparent 1.2px); background-size: 20px 20px; }
-    .paper-lined { background-image: linear-gradient(transparent 23px, #E2D5D0 24px); background-size: 100% 24px; }
-    .paper-grid { background-image: linear-gradient(#E6DAD5 1px, transparent 1px), linear-gradient(90deg, #E6DAD5 1px, transparent 1px); background-size: 20px 20px; }
+    .paper-dotted { background-image: radial-gradient(#C5B5AF 1.2px, transparent 1.2px); background-size: 20px 20px; }
+    .paper-lined { background-image: linear-gradient(transparent 25px, #DFD1CC 26px); background-size: 100% 26px; }
+    .paper-wide { background-image: linear-gradient(transparent 35px, #DFD1CC 36px); background-size: 100% 36px; }
+    .paper-grid { background-image: linear-gradient(#E5D8D3 1px, transparent 1px), linear-gradient(90deg, #E5D8D3 1px, transparent 1px); background-size: 20px 20px; }
+    .paper-cornell {
+      background-image:
+        linear-gradient(90deg, transparent 130px, #D98A96 130px, #D98A96 132px, transparent 132px),
+        linear-gradient(transparent 55px, #D98A96 55px, #D98A96 57px, transparent 57px),
+        linear-gradient(transparent 25px, #E5D8D3 26px);
+      background-size: 100% 100%, 100% 100%, 100% 26px;
+    }
+    .paper-white { background-color: #FFFFFF; background-image: none; }
 
     canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
 
-    /* Sürüklenebilir Fotoğraflar & Yapışkan Notlar */
+    /* Sürüklenebilir Öğeler: Fotoğraf, Yapışkan Not, Klavye Metin Kutusu */
     .draggable-item {
       position: absolute; z-index: 3; cursor: move; touch-action: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 8px;
     }
     .polaroid {
-      background: white; padding: 6px 6px 20px 6px; border: 1px solid #E5D7D2; width: 140px;
+      background: white; padding: 6px 6px 18px 6px; border: 1px solid #E5D7D2;
+      width: 150px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
-    .polaroid img { width: 100%; height: 120px; object-fit: cover; border-radius: 4px; pointer-events: none; }
+    .polaroid img { width: 100%; height: 125px; object-fit: cover; border-radius: 4px; pointer-events: none; }
     .sticky-note {
-      background: #FFF3B0; color: #3A2E1F; padding: 10px; width: 150px; min-height: 90px;
-      font-size: 0.85rem; line-height: 1.3; border-top: 12px solid #F4E07D;
-      user-select: text; -webkit-user-select: text;
+      background: #FFF3B0; color: #3A2E1F; padding: 10px; width: 165px; min-height: 95px;
+      font-size: 0.88rem; line-height: 1.35; border-top: 12px solid #F4E07D;
+      border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
     }
+    .text-box {
+      min-width: 140px; max-width: 480px; padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.55); border: 1px dashed rgba(92, 26, 36, 0.35);
+      border-radius: 6px; font-size: 1rem; line-height: 1.45; font-weight: 500;
+    }
+    .text-box:focus { outline: 1.5px solid var(--bordo); background: rgba(255,255,255,0.9); }
     .item-del {
-      position: absolute; top: -8px; right: -8px; background: var(--bordo); color: white;
-      border: none; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-
-<header>
-  <div class="top-bar">
-    <h1>Bizim Defterimiz ❤️</h1>
-    <span class="counter-badge" id="counterText">13 Ekim'den beri...</span>
-  </div>
-
-  <!-- Üstte Dönen Fotoğraf Şeridi -->
-  <div class="carousel-wrapper">
-    <img id="carouselImg" class="carousel-slide" style="display:none;">
-    <div id="carouselEmpty" class="carousel-placeholder">Üst şeritte dönmesi için sağ alttan fotoğraf ekleyin ✨</div>
-    <div class="carousel-controls">
-      <button class="mini-btn" onclick="document.getElementById('bannerUpload').click()">+ Üste Foto Ekle</button>
-      <button class="mini-btn" id="delBannerBtn" style="display:none;" onclick="deleteCurrentBanner()">Sil</button>
-    </div>
-    <input type="file" id="bannerUpload" accept="image/*" style="display:none;" onchange="uploadBannerPhoto(event)">
-  </div>
-</header>
-
-<!-- Notability Araç Çubuğu -->
-<div class="toolbar">
-  <div class="tool-group">
-    <button class="tool-btn active" id="btnPen" onclick="setTool('pen')">✏️ Kalem</button>
-    <button class="tool-btn" id="btnHigh" onclick="setTool('highlighter')">🖍️ Fosforlu</button>
-    <button class="tool-btn" id="btnEraser" onclick="setTool('eraser')">🧽 Silgi</button>
-    <button class="tool-btn" id="btnMove" onclick="setTool('move')">✋ Taşı</button>
-  </div>
-
-  <div class="tool-group">
-    <div class="color-dot active" style="background:#5C1A24;" onclick="setColor('#5C1A24', this)"></div>
-    <div class="color-dot" style="background:#1E1E1E;" onclick="setColor('#1E1E1E', this)"></div>
-    <div class="color-dot" style="background:#C59B5F;" onclick="setColor('#C59B5F', this)"></div>
-    <div class="color-dot" style="background:#D94E67;" onclick="setColor('#D94E67', this)"></div>
-  </div>
-
-  <div class="tool-group">
-    <button class="tool-btn" onclick="document.getElementById('pagePhotoUpload').click()">🖼️ Foto Yapıştır</button>
-    <button class="tool-btn" onclick="addStickyNote()">📝 Not Ekle</button>
-    <button class="tool-btn" onclick="cyclePaper()">📄 Kağıt</button>
-    <button class="save-btn" onclick="savePage()">💾 Kaydet</button>
-  </div>
-  <input type="file" id="pagePhotoUpload" accept="image/*" style="display:none;" onchange="addPhotoToPage(event)">
-</div>
-
-<!-- Sayfa Geçişi -->
-<div class="page-nav">
-  <button class="tool-btn" onclick="changePage(-1)">◀️ Önceki Sayfa</button>
-  <span id="pageLabel">Sayfa 1</span>
-  <button class="tool-btn" onclick="changePage(1)">Sonraki Sayfa ▶️</button>
-</div>
-
-<!-- Serbest Çizim ve Sürükle-Bırak Defter Alanı -->
-<div class="notebook-container paper-dotted" id="notebook">
-  <canvas id="drawCanvas"></canvas>
-</div>
-
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAIvesP67u_a88MxXkjdhAxgcsEqEN65qw",
-    authDomain: "ajand
+      position: absolute; top: -9px; right: -9px;

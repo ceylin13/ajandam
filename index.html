@@ -68,6 +68,11 @@
       padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
     .tool-btn.active { background: var(--bordo); color: white; border-color: var(--bordo); }
+    .pencil-lock-btn {
+      background: #FDF2F4; border: 1.5px solid var(--bordo); color: var(--bordo);
+      padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .pencil-lock-btn.active { background: var(--bordo); color: white; }
     .size-btn {
       width: 26px; height: 26px; border-radius: 7px; border: 1px solid #DFD0CC;
       background: #FAF5F0; display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -89,7 +94,7 @@
     }
     .page-nav span { font-weight: 700; color: var(--bordo); font-size: 0.9rem; }
 
-    /* Defter Tuvali (Notability Alanı) */
+    /* Defter Tuvali */
     .notebook-container {
       max-width: 960px; margin: 0 auto; position: relative;
       height: 78vh; min-height: 580px; background-color: var(--krem);
@@ -112,7 +117,7 @@
 
     canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
 
-    /* Sürüklenebilir Öğeler: Fotoğraf, Yapışkan Not, Klavye Metin Kutusu */
+    /* Sürüklenebilir Öğeler */
     .draggable-item {
       position: absolute; z-index: 3; cursor: move; touch-action: none;
     }
@@ -127,11 +132,11 @@
       border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
     }
     .text-box {
-      min-width: 140px; max-width: 480px; padding: 6px 10px;
-      background: rgba(255, 255, 255, 0.55); border: 1px dashed rgba(92, 26, 36, 0.35);
+      min-width: 160px; max-width: 520px; padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.72); border: 1px dashed rgba(92, 26, 36, 0.35);
       border-radius: 6px; font-size: 1rem; line-height: 1.45; font-weight: 500;
     }
-    .text-box:focus { outline: 1.5px solid var(--bordo); background: rgba(255,255,255,0.9); }
+    .text-box:focus { outline: 1.5px solid var(--bordo); background: rgba(255,255,255,0.95); }
     .item-del {
       position: absolute; top: -9px; right: -9px; background: var(--bordo); color: white;
       border: none; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; cursor: pointer;
@@ -165,9 +170,10 @@
     <select id="notebookSelect" class="nb-select" onchange="switchNotebook()"></select>
     <button class="tool-btn" onclick="createNewNotebook()">+ Yeni Defter / Ders</button>
   </div>
-  <div style="display:flex; gap:6px;">
+  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+    <button class="pencil-lock-btn" id="pencilOnlyBtn" onclick="togglePencilOnly()">✒️ Sadece Kalem: Kapalı</button>
     <button class="tool-btn" onclick="cyclePaper()" id="paperNameBtn">📄 Noktalı Kağıt</button>
-    <button class="tool-btn" onclick="clearCurrentPage()">🗑️ Sayfayı Temizle</button>
+    <button class="tool-btn" onclick="clearCurrentPage()">🗑️ Temizle</button>
   </div>
 </div>
 
@@ -175,25 +181,26 @@
 <div class="toolbar">
   <!-- Araçlar -->
   <div class="tool-group">
-    <button class="tool-btn active" id="btnPen" onclick="setTool('pen')">✏️ Kalem</button>
+    <button class="tool-btn active" id="btnPen" onclick="setTool('pen')">✒️ Tükenmez</button>
     <button class="tool-btn" id="btnHigh" onclick="setTool('highlighter')">🖍️ Fosforlu</button>
     <button class="tool-btn" id="btnText" onclick="addTextBox()">⌨️ Yazı Yaz</button>
     <button class="tool-btn" id="btnEraser" onclick="setTool('eraser')">🧽 Silgi</button>
     <button class="tool-btn" id="btnMove" onclick="setTool('move')">✋ Taşı</button>
   </div>
 
-  <!-- Kalem Kalınlığı -->
+  <!-- Tükenmez Kalem Uç Kalınlığı -->
   <div class="tool-group">
-    <div class="size-btn active" onclick="setSize(2, this)" title="İnce"><span style="width:4px;height:4px;background:#333;border-radius:50%;"></span></div>
-    <div class="size-btn" onclick="setSize(4.5, this)" title="Orta"><span style="width:8px;height:8px;background:#333;border-radius:50%;"></span></div>
-    <div class="size-btn" onclick="setSize(9, this)" title="Kalın"><span style="width:13px;height:13px;background:#333;border-radius:50%;"></span></div>
+    <div class="size-btn active" onclick="setSize(1.3, this)" title="0.5mm İnce"><span style="width:3px;height:3px;background:#333;border-radius:50%;"></span></div>
+    <div class="size-btn" onclick="setSize(2.2, this)" title="0.7mm Orta"><span style="width:6px;height:6px;background:#333;border-radius:50%;"></span></div>
+    <div class="size-btn" onclick="setSize(3.6, this)" title="1.0mm Kalın"><span style="width:10px;height:10px;background:#333;border-radius:50%;"></span></div>
   </div>
 
   <!-- Zengin Renk Paleti -->
   <div class="tool-group">
-    <div class="color-dot active" style="background:#5C1A24;" onclick="setColor('#5C1A24', this)" title="Bordo"></div>
-    <div class="color-dot" style="background:#1C1C1E;" onclick="setColor('#1C1C1E', this)" title="Siyah"></div>
-    <div class="color-dot" style="background:#1D4ED8;" onclick="setColor('#1D4ED8', this)" title="Mavi"></div>
+    <div class="color-dot active" style="background:#1A237E;" onclick="setColor('#1A237E', this)" title="Klasik Tükenmez Lacivert"></div>
+    <div class="color-dot" style="background:#18181B;" onclick="setColor('#18181B', this)" title="Tükenmez Siyah"></div>
+    <div class="color-dot" style="background:#5C1A24;" onclick="setColor('#5C1A24', this)" title="Bordo"></div>
+    <div class="color-dot" style="background:#1D4ED8;" onclick="setColor('#1D4ED8', this)" title="Canlı Mavi"></div>
     <div class="color-dot" style="background:#15803D;" onclick="setColor('#15803D', this)" title="Yeşil"></div>
     <div class="color-dot" style="background:#D97706;" onclick="setColor('#D97706', this)" title="Turuncu / Altın"></div>
     <div class="color-dot" style="background:#DB2777;" onclick="setColor('#DB2777', this)" title="Pembe"></div>
@@ -327,15 +334,17 @@
     loadPage(1);
   };
 
-  // --- NOTABILITY ÇİZİM & TUVAL ALANI ---
+  // --- TÜKENMEZ KALEM & TUVAL ALANI ---
   const notebook = document.getElementById("notebook");
   const canvas = document.getElementById("drawCanvas");
   const ctx = canvas.getContext("2d");
 
   let tool = "pen";
-  let penColor = "#5C1A24";
-  let penSize = 2;
+  let penColor = "#1A237E";
+  let penSize = 1.3;
   let drawing = false;
+  let pencilOnly = false;
+  let lastPt = null;
   let pageItems = [];
 
   const papers = [
@@ -347,6 +356,13 @@
     { cls: "paper-white", label: "📄 Düz Beyaz" }
   ];
   let paperIdx = 0;
+
+  window.togglePencilOnly = () => {
+    pencilOnly = !pencilOnly;
+    const btn = document.getElementById("pencilOnlyBtn");
+    btn.innerText = pencilOnly ? "✒️ Sadece Kalem: Açık" : "✒️ Sadece Kalem: Kapalı";
+    btn.classList.toggle("active", pencilOnly);
+  };
 
   function resizeCanvas() {
     const temp = canvas.toDataURL();
@@ -391,43 +407,61 @@
 
   function getPos(e) {
     const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: clientX - rect.left, y: clientY - rect.top };
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      pressure: e.pressure && e.pressure > 0 ? e.pressure : 0.5
+    };
   }
 
   function startDraw(e) {
     if (tool === "move") return;
+    if (pencilOnly && e.pointerType !== "pen") return; // Avuç içi reddi
     drawing = true;
-    const pos = getPos(e);
-    ctx.beginPath();
-    ctx.moveTo(pos.x, pos.y);
+    lastPt = getPos(e);
+    canvas.setPointerCapture(e.pointerId);
   }
 
   function draw(e) {
-    if (!drawing || tool === "move") return;
+    if (!drawing || tool === "move" || !lastPt) return;
+    if (pencilOnly && e.pointerType !== "pen") return;
     e.preventDefault();
-    const pos = getPos(e);
+
+    const pt = getPos(e);
+    const midX = (lastPt.x + pt.x) / 2;
+    const midY = (lastPt.y + pt.y) / 2;
+
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(lastPt.x, lastPt.y);
+    ctx.quadraticCurveTo(lastPt.x, lastPt.y, midX, midY);
 
     if (tool === "eraser") {
       ctx.globalCompositeOperation = "destination-out";
-      ctx.lineWidth = penSize * 7;
+      ctx.lineWidth = penSize * 12;
+      ctx.stroke();
     } else if (tool === "highlighter") {
       ctx.globalCompositeOperation = "source-over";
-      ctx.strokeStyle = penColor + "40";
-      ctx.lineWidth = penSize * 6;
+      ctx.strokeStyle = penColor + "35";
+      ctx.lineWidth = penSize * 10;
+      ctx.stroke();
     } else {
+      // Gerçekçi Tükenmez Kalem Mürekkep Akışı & Basınç Hassasiyeti
       ctx.globalCompositeOperation = "source-over";
+      const dynamicWidth = penSize * (0.75 + pt.pressure * 0.55);
       ctx.strokeStyle = penColor;
-      ctx.lineWidth = penSize;
+      ctx.lineWidth = dynamicWidth;
+      ctx.stroke();
     }
-    ctx.lineTo(pos.x, pos.y);
-    ctx.stroke();
+
+    lastPt = { x: midX, y: midY, pressure: pt.pressure };
   }
 
-  function endDraw() { drawing = false; }
+  function endDraw() {
+    drawing = false;
+    lastPt = null;
+  }
 
   canvas.addEventListener("pointerdown", startDraw);
   canvas.addEventListener("pointermove", draw);
@@ -463,6 +497,14 @@
         del.innerText = "×";
         del.onclick = () => removeItem(idx);
         div.appendChild(del);
+
+        if (item.autoFocus) {
+          setTimeout(() => {
+            editable.focus();
+            document.execCommand("selectAll", false, null);
+          }, 50);
+          delete item.autoFocus;
+        }
       }
 
       // Sürükleme mantığı
@@ -495,13 +537,13 @@
   };
 
   window.addTextBox = () => {
-    pageItems.push({ type: "text", content: "Buraya klavyeyle yaz...", color: penColor, x: 40, y: 40 });
+    pageItems.push({ type: "text", content: "Buraya klavyeyle yaz...", color: penColor, x: 40, y: 40, autoFocus: true });
     renderItems();
     setTool("move");
   };
 
   window.addStickyNote = () => {
-    pageItems.push({ type: "note", content: "Not...", x: 60, y: 60 });
+    pageItems.push({ type: "note", content: "Not...", x: 60, y: 60, autoFocus: true });
     renderItems();
     setTool("move");
   };

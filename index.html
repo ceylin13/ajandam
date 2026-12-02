@@ -44,9 +44,7 @@
       scrollbar-width: none; -webkit-overflow-scrolling: touch;
     }
     .marquee-wrapper::-webkit-scrollbar { display: none; }
-    .marquee-track {
-      display: flex; gap: 10px; align-items: center; height: 100%;
-    }
+    .marquee-track { display: flex; gap: 10px; align-items: center; height: 100%; }
     .banner-card {
       position: relative; flex: 0 0 auto; height: 108px; width: 135px;
       background: white; padding: 4px 4px 12px 4px; border-radius: 8px;
@@ -88,6 +86,17 @@
       padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
     }
     .pencil-lock-btn.active { background: var(--bordo); color: white; }
+    .zoom-pill {
+      display: inline-flex; align-items: center; background: #FAF5F0;
+      border: 1.5px solid #E5D7D2; border-radius: 8px; overflow: hidden;
+    }
+    .zoom-pill button {
+      background: none; border: none; padding: 5px 9px; font-weight: 800;
+      color: var(--bordo); cursor: pointer; font-size: 0.85rem;
+    }
+    .zoom-pill span {
+      padding: 0 6px; font-size: 0.76rem; font-weight: 700; color: var(--yazi); cursor: pointer;
+    }
     .size-btn {
       width: 26px; height: 26px; border-radius: 7px; border: 1px solid #DFD0CC;
       background: #FAF5F0; display: flex; align-items: center; justify-content: center; cursor: pointer;
@@ -124,7 +133,6 @@
       transform-origin: 0 0;
       box-shadow: 0 4px 20px rgba(0,0,0,0.12);
     }
-    /* Kağıt Desenleri */
     .paper-dotted { background-image: radial-gradient(#C5B5AF 1.2px, transparent 1.2px); background-size: 20px 20px; }
     .paper-lined { background-image: linear-gradient(transparent 25px, #DFD1CC 26px); background-size: 100% 26px; }
     .paper-wide { background-image: linear-gradient(transparent 35px, #DFD1CC 36px); background-size: 100% 36px; }
@@ -138,17 +146,17 @@
     }
     .paper-white { background-color: #FFFFFF; background-image: none; }
 
-    canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
+    canvas#drawCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
 
     /* Sürüklenebilir Öğeler */
     .draggable-item {
       position: absolute; z-index: 3; cursor: move; touch-action: none;
     }
     .polaroid {
-      background: white; padding: 6px 6px 18px 6px; border: 1px solid #E5D7D2;
-      width: 150px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      background: white; padding: 6px 6px 16px 6px; border: 1px solid #E5D7D2;
+      width: 165px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
-    .polaroid img { width: 100%; height: 125px; object-fit: cover; border-radius: 4px; pointer-events: none; }
+    .polaroid img { width: 100%; height: auto; max-height: 180px; object-fit: contain; border-radius: 4px; pointer-events: none; display: block; }
     .sticky-note {
       background: #FFF3B0; color: #3A2E1F; padding: 10px; width: 165px; min-height: 95px;
       font-size: 0.88rem; line-height: 1.35; border-top: 12px solid #F4E07D;
@@ -164,6 +172,25 @@
       position: absolute; top: -9px; right: -9px; background: var(--bordo); color: white;
       border: none; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; cursor: pointer;
     }
+
+    /* Fotoğraf Kırpma (Crop) Penceresi */
+    .crop-modal {
+      position: fixed; inset: 0; background: rgba(25, 10, 13, 0.85);
+      z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .crop-box {
+      background: var(--krem); border-radius: 18px; max-width: 540px; width: 100%;
+      padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 2px solid var(--altin);
+      text-align: center;
+    }
+    .crop-box h3 { margin: 0 0 6px; color: var(--bordo); font-size: 1.05rem; }
+    .crop-box p { margin: 0 0 10px; font-size: 0.8rem; color: #6E4F54; }
+    .crop-canvas-wrap {
+      position: relative; display: inline-block; max-width: 100%; max-height: 55vh;
+      overflow: hidden; border-radius: 10px; border: 1.5px solid #D5C4BE; touch-action: none;
+    }
+    #cropCanvas { display: block; max-width: 100%; max-height: 55vh; cursor: crosshair; }
+    .crop-actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -173,15 +200,15 @@
     <h1>Bizim Defterimiz & Çalışma Alanı ❤️</h1>
     <div class="header-actions">
       <span class="counter-badge" id="counterText">13 Ekim'den beri...</span>
-      <button class="mini-btn" onclick="document.getElementById('bannerUpload').click()">+ Çoklu Foto Ekle</button>
+      <button class="mini-btn" onclick="openCropperFor('banner')">+ Üste Kırp & Ekle</button>
     </div>
-    <input type="file" id="bannerUpload" accept="image/*" multiple style="display:none;" onchange="uploadBannerPhotos(event)">
+    <input type="file" id="cropFileInput" accept="image/*" style="display:none;" onchange="handleCropFileSelect(event)">
   </div>
 
   <!-- Üstte Sürekli Kayan Çoklu Fotoğraf Şeridi -->
   <div class="marquee-wrapper" id="marqueeWrapper">
     <div class="marquee-track" id="marqueeTrack">
-      <div class="carousel-placeholder">Sağ üstten "+ Çoklu Foto Ekle" diyerek istediğin kadar fotoğraf ekleyebilirsin ✨</div>
+      <div class="carousel-placeholder">Sağ üstten "+ Üste Kırp & Ekle" diyerek fotoğraflarını istediğin gibi kırpıp ekleyebilirsin ✨</div>
     </div>
   </div>
 </header>
@@ -193,8 +220,13 @@
     <select id="notebookSelect" class="nb-select" onchange="switchNotebook()"></select>
     <button class="tool-btn" onclick="createNewNotebook()">+ Yeni Defter / Ders</button>
   </div>
-  <div style="display:flex; gap:6px; flex-wrap:wrap;">
-    <button class="tool-btn" onclick="resetZoom()" id="zoomResetBtn">🔍 %100</button>
+  <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+    <!-- Ekranda Büyütme / Küçültme Butonları -->
+    <div class="zoom-pill" title="Ekranı Büyüt / Küçült">
+      <button onclick="stepZoom(-0.25)">➖</button>
+      <span id="zoomResetBtn" onclick="resetZoom()">🔍 %100</span>
+      <button onclick="stepZoom(0.25)">➕</button>
+    </div>
     <button class="pencil-lock-btn" id="pencilOnlyBtn" onclick="togglePencilOnly()">✒️ Sadece Kalem: Kapalı</button>
     <button class="tool-btn" onclick="cyclePaper()" id="paperNameBtn">📄 Noktalı Kağıt</button>
     <button class="tool-btn" onclick="clearCurrentPage()">🗑️ Temizle</button>
@@ -233,11 +265,10 @@
 
   <!-- Ekleme & Kaydetme -->
   <div class="tool-group">
-    <button class="tool-btn" onclick="document.getElementById('pagePhotoUpload').click()">🖼️ Foto</button>
+    <button class="tool-btn" onclick="openCropperFor('page')">✂️ Foto Kırp & Yapıştır</button>
     <button class="tool-btn" onclick="addStickyNote()">📝 Not</button>
     <button class="save-btn" onclick="savePage()">💾 Kaydet</button>
   </div>
-  <input type="file" id="pagePhotoUpload" accept="image/*" style="display:none;" onchange="addPhotoToPage(event)">
 </div>
 
 <!-- Sayfa Geçişi -->
@@ -247,10 +278,26 @@
   <button class="tool-btn" onclick="changePage(1)">Sonraki Sayfa ▶️</button>
 </div>
 
-<!-- İki Parmakla Büyütülüp Küçültülebilen (Pinch-to-Zoom) Defter Alanı -->
+<!-- Büyütülüp Küçültülebilen Defter Alanı -->
 <div class="viewport-frame" id="viewportFrame">
   <div class="notebook-container paper-dotted" id="notebook">
     <canvas id="drawCanvas"></canvas>
+  </div>
+</div>
+
+<!-- Fotoğraf Kırpma Penceresi -->
+<div class="crop-modal" id="cropModal">
+  <div class="crop-box">
+    <h3>✂️ Fotoğrafı Kırp</h3>
+    <p>Fotoğrafın üzerinde parmağınla veya kalemle istediğin alanı çizerek seç</p>
+    <div class="crop-canvas-wrap">
+      <canvas id="cropCanvas"></canvas>
+    </div>
+    <div class="crop-actions">
+      <button class="tool-btn" onclick="resetCropSelection()">Tümünü Seç</button>
+      <button class="tool-btn" onclick="closeCropModal()">İptal</button>
+      <button class="save-btn" onclick="confirmCropAndAdd()">✓ Kırp ve Ekle</button>
+    </div>
   </div>
 </div>
 
@@ -276,6 +323,140 @@
   const diffDays = Math.floor((new Date() - startDate) / (1000 * 60 * 60 * 24));
   document.getElementById("counterText").innerText = `${diffDays}. Günümüz ❤️`;
 
+  // --- FOTOĞRAF KIRPMA (CROP) SİSTEMİ ---
+  let cropTarget = "page"; // 'banner' veya 'page'
+  let cropImgObj = null;
+  let cropRect = { x: 0, y: 0, w: 0, h: 0 };
+  let isSelectingCrop = false;
+  let cropStart = { x: 0, y: 0 };
+
+  const cropModal = document.getElementById("cropModal");
+  const cropCanvas = document.getElementById("cropCanvas");
+  const cropCtx = cropCanvas.getContext("2d");
+
+  window.openCropperFor = (target) => {
+    cropTarget = target;
+    document.getElementById("cropFileInput").click();
+  };
+
+  window.handleCropFileSelect = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        cropImgObj = img;
+        const maxW = Math.min(480, window.innerWidth - 64);
+        const maxH = window.innerHeight * 0.52;
+        const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+        cropCanvas.width = img.width * ratio;
+        cropCanvas.height = img.height * ratio;
+        resetCropSelection();
+        cropModal.style.display = "flex";
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  window.resetCropSelection = () => {
+    if (!cropCanvas.width) return;
+    cropRect = { x: 10, y: 10, w: cropCanvas.width - 20, h: cropCanvas.height - 20 };
+    drawCropOverlay();
+  };
+
+  function drawCropOverlay() {
+    if (!cropImgObj) return;
+    cropCtx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
+    cropCtx.drawImage(cropImgObj, 0, 0, cropCanvas.width, cropCanvas.height);
+
+    // Dış alanı karart
+    cropCtx.fillStyle = "rgba(0, 0, 0, 0.52)";
+    cropCtx.fillRect(0, 0, cropCanvas.width, cropCanvas.height);
+
+    // Seçili alanı aydınlık göster
+    const rx = Math.min(cropRect.x, cropRect.x + cropRect.w);
+    const ry = Math.min(cropRect.y, cropRect.y + cropRect.h);
+    const rw = Math.abs(cropRect.w);
+    const rh = Math.abs(cropRect.h);
+
+    if (rw > 5 && rh > 5) {
+      cropCtx.save();
+      cropCtx.beginPath();
+      cropCtx.rect(rx, ry, rw, rh);
+      cropCtx.clip();
+      cropCtx.drawImage(cropImgObj, 0, 0, cropCanvas.width, cropCanvas.height);
+      cropCtx.restore();
+
+      cropCtx.strokeStyle = "#C59B5F";
+      cropCtx.lineWidth = 2.5;
+      cropCtx.strokeRect(rx, ry, rw, rh);
+    }
+  }
+
+  cropCanvas.addEventListener("pointerdown", (e) => {
+    isSelectingCrop = true;
+    const rect = cropCanvas.getBoundingClientRect();
+    cropStart = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    cropRect = { x: cropStart.x, y: cropStart.y, w: 0, h: 0 };
+    cropCanvas.setPointerCapture(e.pointerId);
+  });
+
+  cropCanvas.addEventListener("pointermove", (e) => {
+    if (!isSelectingCrop) return;
+    const rect = cropCanvas.getBoundingClientRect();
+    const cx = Math.max(0, Math.min(cropCanvas.width, e.clientX - rect.left));
+    const cy = Math.max(0, Math.min(cropCanvas.height, e.clientY - rect.top));
+    cropRect.w = cx - cropStart.x;
+    cropRect.h = cy - cropStart.y;
+    drawCropOverlay();
+  });
+
+  cropCanvas.addEventListener("pointerup", () => { isSelectingCrop = false; });
+
+  window.closeCropModal = () => {
+    cropModal.style.display = "none";
+    cropImgObj = null;
+  };
+
+  window.confirmCropAndAdd = async () => {
+    if (!cropImgObj) return;
+    const rx = Math.min(cropRect.x, cropRect.x + cropRect.w);
+    const ry = Math.min(cropRect.y, cropRect.y + cropRect.h);
+    const rw = Math.abs(cropRect.w);
+    const rh = Math.abs(cropRect.h);
+
+    if (rw < 10 || rh < 10) return alert("Lütfen kırpmak istediğin alanı seç!");
+
+    const scaleX = cropImgObj.width / cropCanvas.width;
+    const scaleY = cropImgObj.height / cropCanvas.height;
+
+    const outCanvas = document.createElement("canvas");
+    const targetMax = cropTarget === "banner" ? 450 : 500;
+    const finalScale = Math.min(1, targetMax / (rw * scaleX));
+    outCanvas.width = rw * scaleX * finalScale;
+    outCanvas.height = rh * scaleY * finalScale;
+
+    outCanvas.getContext("2d").drawImage(
+      cropImgObj,
+      rx * scaleX, ry * scaleY, rw * scaleX, rh * scaleY,
+      0, 0, outCanvas.width, outCanvas.height
+    );
+
+    const croppedBase64 = outCanvas.toDataURL("image/jpeg", 0.78);
+    closeCropModal();
+
+    if (cropTarget === "banner") {
+      await addDoc(bannerRef, { src: croppedBase64, createdAt: Date.now() });
+    } else {
+      pageItems.push({ type: "photo", content: croppedBase64, x: 50, y: 50 });
+      renderItems();
+      setTool("move");
+    }
+  };
+
   // --- ÜSTTE SÜREKLİ KAYAN ÇOKLU FOTOĞRAF ŞERİDİ ---
   let bannerPhotos = [];
   let isMarqueePaused = false;
@@ -295,10 +476,9 @@
 
   function renderMarquee() {
     if (bannerPhotos.length === 0) {
-      marqueeTrack.innerHTML = `<div class="carousel-placeholder">Sağ üstten "+ Çoklu Foto Ekle" diyerek istediğin kadar fotoğraf ekleyebilirsin ✨</div>`;
+      marqueeTrack.innerHTML = `<div class="carousel-placeholder">Sağ üstten "+ Üste Kırp & Ekle" diyerek fotoğraflarını istediğin gibi kırpıp ekleyebilirsin ✨</div>`;
       return;
     }
-    // Kesintisiz akış için fotoğrafları iki kez yan yana diziyoruz (fotoğraf sayısı >= 3 ise)
     const list = bannerPhotos.length >= 3 ? [...bannerPhotos, ...bannerPhotos] : bannerPhotos;
     marqueeTrack.innerHTML = list.map(p => `
       <div class="banner-card">
@@ -308,7 +488,6 @@
     `).join("");
   }
 
-  // Yumuşak Otomatik Kayma Döngüsü
   function autoScrollMarquee() {
     if (!isMarqueePaused && bannerPhotos.length >= 2) {
       marqueeWrapper.scrollLeft += 0.7;
@@ -320,23 +499,13 @@
   }
   requestAnimationFrame(autoScrollMarquee);
 
-  window.uploadBannerPhotos = async (e) => {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
-    for (const file of files) {
-      const base64 = await compressImage(file, 420);
-      await addDoc(bannerRef, { src: base64, createdAt: Date.now() });
-    }
-    e.target.value = "";
-  };
-
   window.deleteBannerPhoto = async (id) => {
     if (confirm("Bu fotoğrafı üst şeritten silmek istiyor musun?")) {
       await deleteDoc(doc(db, "ust_galeri", id));
     }
   };
 
-  // --- İKİ PARMAKLA BÜYÜTME / KÜÇÜLTME (PINCH-TO-ZOOM & PAN) ---
+  // --- BÜYÜTME / KÜÇÜLTME (BUTONLAR + İKİ PARMAK PINCH-TO-ZOOM) ---
   const viewportFrame = document.getElementById("viewportFrame");
   const notebook = document.getElementById("notebook");
 
@@ -363,6 +532,19 @@
     document.getElementById("zoomResetBtn").innerText = `🔍 %${Math.round(scale * 100)}`;
   }
 
+  window.stepZoom = (delta) => {
+    const oldScale = scale;
+    const newScale = Math.min(Math.max(1, oldScale + delta), 3.5);
+    if (newScale === oldScale) return;
+    const cx = viewportFrame.clientWidth / 2;
+    const cy = viewportFrame.clientHeight / 2;
+    const ratio = newScale / oldScale;
+    panX = cx - (cx - panX) * ratio;
+    panY = cy - (cy - panY) * ratio;
+    scale = newScale;
+    updateTransform();
+  };
+
   window.resetZoom = () => {
     scale = 1;
     panX = 0;
@@ -373,7 +555,7 @@
   viewportFrame.addEventListener("touchstart", (e) => {
     if (e.touches.length === 2) {
       isPinching = true;
-      drawing = false; // Çizimi durdur, zoom başlat
+      drawing = false;
       const t1 = e.touches[0];
       const t2 = e.touches[1];
       initialPinchDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
@@ -521,7 +703,6 @@
     document.getElementById("paperNameBtn").innerText = papers[paperIdx].label;
   };
 
-  // Zoom oranına göre doğru kalem koordinatı hesaplama
   function getPos(e) {
     const rect = canvas.getBoundingClientRect();
     return {
@@ -663,16 +844,6 @@
     setTool("move");
   };
 
-  window.addPhotoToPage = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const base64 = await compressImage(file, 450);
-    pageItems.push({ type: "photo", content: base64, x: 50, y: 50 });
-    renderItems();
-    setTool("move");
-    e.target.value = "";
-  };
-
   window.clearCurrentPage = () => {
     if (confirm("Bu sayfadaki tüm çizimleri ve yazıları temizlemek istiyor musun?")) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -680,25 +851,6 @@
       renderItems();
     }
   };
-
-  function compressImage(file, maxW) {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement("canvas");
-          const scale = maxW / img.width;
-          c.width = maxW;
-          c.height = img.height * scale;
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL("image/jpeg", 0.72));
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
 
   // --- SAYFA KAYDETME VE YÜKLEME ---
   let unsubscribePage = null;

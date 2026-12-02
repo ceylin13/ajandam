@@ -35,10 +35,10 @@
       padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; font-weight: 600;
     }
 
-    /* Sürekli Kayan Film Şeridi */
+    /* Sürekli Kayan Film Şeridi (Fotoğrafı Kesmeden Tam Gösterir) */
     .marquee-wrapper {
       max-width: 1000px; margin: 0 auto; position: relative;
-      height: 128px; border-radius: 14px; overflow-x: auto; overflow-y: hidden;
+      height: 152px; border-radius: 14px; overflow-x: auto; overflow-y: hidden;
       background: rgba(0,0,0,0.22); border: 1.5px solid rgba(197, 155, 95, 0.5);
       display: flex; align-items: center; padding: 8px;
       scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -46,11 +46,11 @@
     .marquee-wrapper::-webkit-scrollbar { display: none; }
     .marquee-track { display: flex; gap: 10px; align-items: center; height: 100%; }
     .banner-card {
-      position: relative; flex: 0 0 auto; height: 108px; width: 135px;
+      position: relative; flex: 0 0 auto; height: 132px; width: auto; min-width: 90px; max-width: 210px;
       background: white; padding: 4px 4px 12px 4px; border-radius: 8px;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;
     }
-    .banner-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; display: block; }
+    .banner-card img { height: 100%; width: auto; max-width: 200px; object-fit: contain; border-radius: 5px; display: block; }
     .banner-del {
       position: absolute; top: -5px; right: -5px; background: var(--bordo); color: white;
       border: 1.5px solid white; width: 20px; height: 20px; border-radius: 50%;
@@ -148,15 +148,20 @@
 
     canvas#drawCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
 
-    /* Sürüklenebilir Öğeler */
+    /* Sürüklenebilir & Boyutlandırılabilir Öğeler */
     .draggable-item {
       position: absolute; z-index: 3; cursor: move; touch-action: none;
     }
     .polaroid {
       background: white; padding: 6px 6px 16px 6px; border: 1px solid #E5D7D2;
-      width: 165px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
-    .polaroid img { width: 100%; height: auto; max-height: 180px; object-fit: contain; border-radius: 4px; pointer-events: none; display: block; }
+    .polaroid img { width: 100%; height: auto; border-radius: 4px; pointer-events: none; display: block; }
+    .resize-handle {
+      position: absolute; bottom: -7px; right: -7px; width: 20px; height: 20px;
+      background: var(--altin); color: white; border: 1.5px solid white; border-radius: 50%;
+      font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: nwse-resize;
+    }
     .sticky-note {
       background: #FFF3B0; color: #3A2E1F; padding: 10px; width: 165px; min-height: 95px;
       font-size: 0.88rem; line-height: 1.35; border-top: 12px solid #F4E07D;
@@ -173,23 +178,23 @@
       border: none; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; cursor: pointer;
     }
 
-    /* Fotoğraf Kırpma (Crop) Penceresi */
+    /* Gelişmiş Fotoğraf Kırpma (Crop) Penceresi */
     .crop-modal {
-      position: fixed; inset: 0; background: rgba(25, 10, 13, 0.85);
-      z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; background: rgba(25, 10, 13, 0.88);
+      z-index: 9999; display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .crop-box {
-      background: var(--krem); border-radius: 18px; max-width: 540px; width: 100%;
+      background: var(--krem); border-radius: 18px; max-width: 560px; width: 100%;
       padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 2px solid var(--altin);
       text-align: center;
     }
-    .crop-box h3 { margin: 0 0 6px; color: var(--bordo); font-size: 1.05rem; }
-    .crop-box p { margin: 0 0 10px; font-size: 0.8rem; color: #6E4F54; }
+    .crop-box h3 { margin: 0 0 4px; color: var(--bordo); font-size: 1.05rem; }
+    .crop-box p { margin: 0 0 10px; font-size: 0.78rem; color: #6E4F54; }
     .crop-canvas-wrap {
       position: relative; display: inline-block; max-width: 100%; max-height: 55vh;
       overflow: hidden; border-radius: 10px; border: 1.5px solid #D5C4BE; touch-action: none;
     }
-    #cropCanvas { display: block; max-width: 100%; max-height: 55vh; cursor: crosshair; }
+    #cropCanvas { display: block; max-width: 100%; max-height: 55vh; }
     .crop-actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
   </style>
 </head>
@@ -208,7 +213,7 @@
   <!-- Üstte Sürekli Kayan Çoklu Fotoğraf Şeridi -->
   <div class="marquee-wrapper" id="marqueeWrapper">
     <div class="marquee-track" id="marqueeTrack">
-      <div class="carousel-placeholder">Sağ üstten "+ Üste Kırp & Ekle" diyerek fotoğraflarını istediğin gibi kırpıp ekleyebilirsin ✨</div>
+      <div class="carousel-placeholder">Sağ üstten "+ Üste Kırp & Ekle" diyerek fotoğraflarını istediğin gibi ayarlayıp ekleyebilirsin ✨</div>
     </div>
   </div>
 </header>
@@ -221,7 +226,6 @@
     <button class="tool-btn" onclick="createNewNotebook()">+ Yeni Defter / Ders</button>
   </div>
   <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-    <!-- Ekranda Büyütme / Küçültme Butonları -->
     <div class="zoom-pill" title="Ekranı Büyüt / Küçült">
       <button onclick="stepZoom(-0.25)">➖</button>
       <span id="zoomResetBtn" onclick="resetZoom()">🔍 %100</span>
@@ -285,18 +289,18 @@
   </div>
 </div>
 
-<!-- Fotoğraf Kırpma Penceresi -->
+<!-- Taşınabilir ve Köşeden Boyutlandırılabilir Kırpma Penceresi -->
 <div class="crop-modal" id="cropModal">
   <div class="crop-box">
-    <h3>✂️ Fotoğrafı Kırp</h3>
-    <p>Fotoğrafın üzerinde parmağınla veya kalemle istediğin alanı çizerek seç</p>
+    <h3>✂️ Kadrajı Ayarla</h3>
+    <p>Kutunun <b>ortasından tutup</b> kafanı içine al, <b>sağ alt köşesinden</b> büyüt/küçült</p>
     <div class="crop-canvas-wrap">
       <canvas id="cropCanvas"></canvas>
     </div>
     <div class="crop-actions">
-      <button class="tool-btn" onclick="resetCropSelection()">Tümünü Seç</button>
+      <button class="tool-btn" onclick="resetCropSelection()">Tamamını Seç</button>
       <button class="tool-btn" onclick="closeCropModal()">İptal</button>
-      <button class="save-btn" onclick="confirmCropAndAdd()">✓ Kırp ve Ekle</button>
+      <button class="save-btn" onclick="confirmCropAndAdd()">✓ Tamam, Ekle</button>
     </div>
   </div>
 </div>
@@ -323,12 +327,13 @@
   const diffDays = Math.floor((new Date() - startDate) / (1000 * 60 * 60 * 24));
   document.getElementById("counterText").innerText = `${diffDays}. Günümüz ❤️`;
 
-  // --- FOTOĞRAF KIRPMA (CROP) SİSTEMİ ---
-  let cropTarget = "page"; // 'banner' veya 'page'
+  // --- GELİŞMİŞ FOTOĞRAF KIRPMA (TAŞIMA + KÖŞE TUTAMACI) ---
+  let cropTarget = "page";
   let cropImgObj = null;
-  let cropRect = { x: 0, y: 0, w: 0, h: 0 };
-  let isSelectingCrop = false;
-  let cropStart = { x: 0, y: 0 };
+  let cropBox = { x: 20, y: 20, w: 150, h: 150 };
+  let cropDragMode = null; // 'move' veya 'resize'
+  let dragStartPt = { x: 0, y: 0 };
+  let startBox = { x: 0, y: 0, w: 0, h: 0 };
 
   const cropModal = document.getElementById("cropModal");
   const cropCanvas = document.getElementById("cropCanvas");
@@ -363,7 +368,7 @@
 
   window.resetCropSelection = () => {
     if (!cropCanvas.width) return;
-    cropRect = { x: 10, y: 10, w: cropCanvas.width - 20, h: cropCanvas.height - 20 };
+    cropBox = { x: 0, y: 0, w: cropCanvas.width, h: cropCanvas.height };
     drawCropOverlay();
   };
 
@@ -373,48 +378,75 @@
     cropCtx.drawImage(cropImgObj, 0, 0, cropCanvas.width, cropCanvas.height);
 
     // Dış alanı karart
-    cropCtx.fillStyle = "rgba(0, 0, 0, 0.52)";
+    cropCtx.fillStyle = "rgba(0, 0, 0, 0.58)";
     cropCtx.fillRect(0, 0, cropCanvas.width, cropCanvas.height);
 
-    // Seçili alanı aydınlık göster
-    const rx = Math.min(cropRect.x, cropRect.x + cropRect.w);
-    const ry = Math.min(cropRect.y, cropRect.y + cropRect.h);
-    const rw = Math.abs(cropRect.w);
-    const rh = Math.abs(cropRect.h);
+    // Seçili alanı tam parlak göster
+    cropCtx.save();
+    cropCtx.beginPath();
+    cropCtx.rect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
+    cropCtx.clip();
+    cropCtx.drawImage(cropImgObj, 0, 0, cropCanvas.width, cropCanvas.height);
+    cropCtx.restore();
 
-    if (rw > 5 && rh > 5) {
-      cropCtx.save();
-      cropCtx.beginPath();
-      cropCtx.rect(rx, ry, rw, rh);
-      cropCtx.clip();
-      cropCtx.drawImage(cropImgObj, 0, 0, cropCanvas.width, cropCanvas.height);
-      cropCtx.restore();
+    // Altın çerçeve
+    cropCtx.strokeStyle = "#C59B5F";
+    cropCtx.lineWidth = 2.5;
+    cropCtx.strokeRect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
 
-      cropCtx.strokeStyle = "#C59B5F";
-      cropCtx.lineWidth = 2.5;
-      cropCtx.strokeRect(rx, ry, rw, rh);
-    }
+    // Sağ alt köşeye büyük boyutlandırma tutamacı çiz
+    cropCtx.fillStyle = "#5C1A24";
+    cropCtx.beginPath();
+    cropCtx.arc(cropBox.x + cropBox.w, cropBox.y + cropBox.h, 13, 0, Math.PI * 2);
+    cropCtx.fill();
+    cropCtx.strokeStyle = "#FFFFFF";
+    cropCtx.lineWidth = 2;
+    cropCtx.stroke();
   }
 
   cropCanvas.addEventListener("pointerdown", (e) => {
-    isSelectingCrop = true;
     const rect = cropCanvas.getBoundingClientRect();
-    cropStart = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    cropRect = { x: cropStart.x, y: cropStart.y, w: 0, h: 0 };
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    dragStartPt = { x: px, y: py };
+    startBox = { ...cropBox };
+
+    const handleX = cropBox.x + cropBox.w;
+    const handleY = cropBox.y + cropBox.h;
+
+    if (Math.hypot(px - handleX, py - handleY) <= 26) {
+      cropDragMode = "resize";
+    } else if (px >= cropBox.x && px <= handleX && py >= cropBox.y && py <= handleY) {
+      cropDragMode = "move";
+    } else {
+      cropDragMode = "move";
+      cropBox.x = Math.max(0, Math.min(cropCanvas.width - cropBox.w, px - cropBox.w / 2));
+      cropBox.y = Math.max(0, Math.min(cropCanvas.height - cropBox.h, py - cropBox.h / 2));
+      startBox = { ...cropBox };
+      drawCropOverlay();
+    }
     cropCanvas.setPointerCapture(e.pointerId);
   });
 
   cropCanvas.addEventListener("pointermove", (e) => {
-    if (!isSelectingCrop) return;
+    if (!cropDragMode) return;
     const rect = cropCanvas.getBoundingClientRect();
-    const cx = Math.max(0, Math.min(cropCanvas.width, e.clientX - rect.left));
-    const cy = Math.max(0, Math.min(cropCanvas.height, e.clientY - rect.top));
-    cropRect.w = cx - cropStart.x;
-    cropRect.h = cy - cropStart.y;
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const dx = px - dragStartPt.x;
+    const dy = py - dragStartPt.y;
+
+    if (cropDragMode === "move") {
+      cropBox.x = Math.max(0, Math.min(cropCanvas.width - startBox.w, startBox.x + dx));
+      cropBox.y = Math.max(0, Math.min(cropCanvas.height - startBox.h, startBox.y + dy));
+    } else if (cropDragMode === "resize") {
+      cropBox.w = Math.max(35, Math.min(cropCanvas.width - startBox.x, startBox.w + dx));
+      cropBox.h = Math.max(35, Math.min(cropCanvas.height - startBox.y, startBox.h + dy));
+    }
     drawCropOverlay();
   });
 
-  cropCanvas.addEventListener("pointerup", () => { isSelectingCrop = false; });
+  cropCanvas.addEventListener("pointerup", () => { cropDragMode = null; });
 
   window.closeCropModal = () => {
     cropModal.style.display = "none";
@@ -423,35 +455,28 @@
 
   window.confirmCropAndAdd = async () => {
     if (!cropImgObj) return;
-    const rx = Math.min(cropRect.x, cropRect.x + cropRect.w);
-    const ry = Math.min(cropRect.y, cropRect.y + cropRect.h);
-    const rw = Math.abs(cropRect.w);
-    const rh = Math.abs(cropRect.h);
-
-    if (rw < 10 || rh < 10) return alert("Lütfen kırpmak istediğin alanı seç!");
-
     const scaleX = cropImgObj.width / cropCanvas.width;
     const scaleY = cropImgObj.height / cropCanvas.height;
 
     const outCanvas = document.createElement("canvas");
-    const targetMax = cropTarget === "banner" ? 450 : 500;
-    const finalScale = Math.min(1, targetMax / (rw * scaleX));
-    outCanvas.width = rw * scaleX * finalScale;
-    outCanvas.height = rh * scaleY * finalScale;
+    const targetMax = cropTarget === "banner" ? 480 : 520;
+    const finalScale = Math.min(1, targetMax / Math.max(cropBox.w * scaleX, cropBox.h * scaleY));
+    outCanvas.width = cropBox.w * scaleX * finalScale;
+    outCanvas.height = cropBox.h * scaleY * finalScale;
 
     outCanvas.getContext("2d").drawImage(
       cropImgObj,
-      rx * scaleX, ry * scaleY, rw * scaleX, rh * scaleY,
+      cropBox.x * scaleX, cropBox.y * scaleY, cropBox.w * scaleX, cropBox.h * scaleY,
       0, 0, outCanvas.width, outCanvas.height
     );
 
-    const croppedBase64 = outCanvas.toDataURL("image/jpeg", 0.78);
+    const croppedBase64 = outCanvas.toDataURL("image/jpeg", 0.8);
     closeCropModal();
 
     if (cropTarget === "banner") {
       await addDoc(bannerRef, { src: croppedBase64, createdAt: Date.now() });
     } else {
-      pageItems.push({ type: "photo", content: croppedBase64, x: 50, y: 50 });
+      pageItems.push({ type: "photo", content: croppedBase64, x: 50, y: 50, width: 170 });
       renderItems();
       setTool("move");
     }
@@ -476,7 +501,7 @@
 
   function renderMarquee() {
     if (bannerPhotos.length === 0) {
-      marqueeTrack.innerHTML = `<div class="carousel-placeholder">Sağ üstten "+ Üste Kırp & Ekle" diyerek fotoğraflarını istediğin gibi kırpıp ekleyebilirsin ✨</div>`;
+      marqueeTrack.innerHTML = `<div class="carousel-placeholder">Sağ üstten "+ Üste Kırp & Ekle" diyerek fotoğraflarını istediğin gibi ayarlayıp ekleyebilirsin ✨</div>`;
       return;
     }
     const list = bannerPhotos.length >= 3 ? [...bannerPhotos, ...bannerPhotos] : bannerPhotos;
@@ -765,7 +790,7 @@
   canvas.addEventListener("pointerup", endDraw);
   canvas.addEventListener("pointercancel", endDraw);
 
-  // --- KLAVYE İLE METİN YAZMA, FOTOĞRAF VE YAPIŞKAN NOT ---
+  // --- KLAVYE İLE METİN YAZMA, BOYUTLANDIRILABİLİR FOTOĞRAF VE NOT ---
   function renderItems() {
     document.querySelectorAll(".draggable-item").forEach(el => el.remove());
     pageItems.forEach((item, idx) => {
@@ -777,10 +802,28 @@
       div.className = `draggable-item ${cls}`;
       div.style.left = item.x + "px";
       div.style.top = item.y + "px";
+      if (item.type === "photo") div.style.width = (item.width || 170) + "px";
       if (item.color && item.type === "text") div.style.color = item.color;
 
       if (item.type === "photo") {
-        div.innerHTML = `<img src="${item.content}"><button class="item-del" onclick="removeItem(${idx})">×</button>`;
+        div.innerHTML = `<img src="${item.content}"><button class="item-del" onclick="removeItem(${idx})">×</button><div class="resize-handle">↘️</div>`;
+        const handle = div.querySelector(".resize-handle");
+        let isResizing = false, startW = 170, startX = 0;
+
+        handle.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          isResizing = true;
+          startW = div.offsetWidth;
+          startX = e.clientX;
+          handle.setPointerCapture(e.pointerId);
+        });
+        handle.addEventListener("pointermove", (e) => {
+          if (!isResizing) return;
+          const nw = Math.max(80, Math.min(450, startW + (e.clientX - startX) / scale));
+          div.style.width = nw + "px";
+          pageItems[idx].width = nw;
+        });
+        handle.addEventListener("pointerup", () => { isResizing = false; });
       } else {
         const editable = document.createElement("div");
         editable.contentEditable = true;
@@ -806,7 +849,7 @@
 
       let offsetX, offsetY, isDragging = false;
       div.addEventListener("pointerdown", (e) => {
-        if (e.target.tagName === "BUTTON" || isPinching) return;
+        if (e.target.tagName === "BUTTON" || e.target.classList.contains("resize-handle") || isPinching) return;
         isDragging = true;
         offsetX = (e.clientX / scale) - div.offsetLeft;
         offsetY = (e.clientY / scale) - div.offsetTop;
